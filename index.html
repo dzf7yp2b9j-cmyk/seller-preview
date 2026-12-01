@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Box Seller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm operations console for one seller looking after many sold boxes.
+   IDEA: a fleet board, like a dispatcher's wall of units, each box a tile with a status lamp.
+   PICTURE: the fleet grid of box tiles with lamps, sitting at the top of Overview.
+   COLOUR and TYPE: TV Server logo lilac #C395FC to blue #4F65F5 on Jellyseerr greys; Inter + Plex Arabic.
+   LAYOUT: top bar with tabs that wrap, content max 1240px, cards in a grid, tables stack on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5fb,#0f1320);--panel:light-dark(#ffffff,#182033);--panel2:light-dark(#eef0f8,#1f2940);
+--ink:light-dark(#141a2b,#e7e9f3);--mute:light-dark(#5b6378,#9aa3ba);--line:light-dark(#dde1ee,#2a3550);
+--lilac:#C395FC;--blue:#4F65F5;--ok:light-dark(#0f8a4f,#3ddc84);--warn:light-dark(#b26a00,#ffb547);--bad:light-dark(#c62f3c,#ff5d6c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(90deg,var(--lilac),var(--blue));color:#fff;padding:16px max(4vw,16px) 0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:auto}
+.logo{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:700}
+h1{font-size:20px;margin:0;font-weight:600}.who{margin-inline-start:auto;font-size:14px;opacity:.9}
+nav{display:flex;gap:4px;flex-wrap:wrap;max-width:1240px;margin:12px auto 0}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-size:15px;opacity:.85;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1;font-weight:600}
+main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
+h2{font-size:24px;margin:0 0 4px;line-height:1.15}h3{font-size:17px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px}
+.kpi b{display:block;font-size:clamp(26px,4vw,34px);line-height:1.1}.kpi span{color:var(--mute);font-size:14px}
+.fleet{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:22px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:start;color:inherit;font:inherit;min-height:44px}
+.tile:hover,.tile:focus-visible{border-color:var(--blue);outline:none}
+.tile .n{font-weight:600}.tile .m{color:var(--mute);font-size:13px}
+.lamp{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.t-ok{color:var(--ok)}.t-warn{color:var(--warn)}.t-bad{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;color:var(--mute);font-weight:500;font-size:13px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.r,th.r{text-align:end}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--panel2);white-space:nowrap}
+.btn{border:0;border-radius:10px;padding:10px 14px;min-height:44px;font:inherit;font-size:15px;cursor:pointer;background:var(--panel2);color:var(--ink)}
+.btn.p{background:linear-gradient(90deg,var(--lilac),var(--blue));color:#fff}.btn.d{background:var(--bad);color:#fff}
+.btn:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lilac),var(--blue))}
+.bar i.w{background:var(--warn)}
+.steps{display:flex;gap:8px;flex-wrap:wrap}.step{flex:1 1 160px;padding:12px;border-radius:12px;background:var(--panel2)}
+.step.done{outline:2px solid var(--ok)}.step.now{outline:2px solid var(--blue)}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+.drawer{position:fixed;inset:0;background:rgba(5,8,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.drawer.on{display:flex}.sheet{background:var(--panel);width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px}
+@media(min-width:700px){.drawer{align-items:center}.sheet{border-radius:18px}}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw{width:48px;height:28px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);position:relative;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--mute);transition:.2s}
+.sw.on{background:var(--blue)}.sw.on::after{inset-inline-start:23px;background:#fff}
+input,select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="top"><div class="logo">TV</div><h1>TV Box · Seller</h1><div class="who">Signed in as seller</div></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"><h2>Loading…</h2></main>
+<div class="drawer" id="drawer"><div class="sheet" id="sheet"></div></div>
+<script>
+{
+const boxes=[
+ {id:"Box-001",who:"Faisal",city:"Riyadh",s:"ok",ver:"a92a4e2",ch:"Stable",disk:41,up:"21 days",temp:48,users:4,plan:"Gold",renew:"2027-11-02",bought:"2026-11-02",setup:6},
+ {id:"Box-002",who:"Nora",city:"Jeddah",s:"ok",ver:"a92a4e2",ch:"Stable",disk:63,up:"9 days",temp:51,users:6,plan:"Basic",renew:"2026-12-15",bought:"2026-09-15",setup:6},
+ {id:"Box-003",who:"Saad",city:"Riyadh",s:"warn",ver:"a92a4e2",ch:"Stable",disk:91,up:"14 days",temp:52,users:5,plan:"Gold",renew:"2027-06-01",bought:"2026-06-01",setup:6},
+ {id:"Box-004",who:"Hessa",city:"Dammam",s:"ok",ver:"7c1d2aa",ch:"Beta",disk:22,up:"3 days",temp:45,users:2,plan:"Gold",renew:"2027-10-20",bought:"2026-10-20",setup:5},
+ {id:"Box-005",who:"Majed",city:"Riyadh",s:"warn",ver:"a92a4e2",ch:"Stable",disk:55,up:"30 days",temp:71,users:3,plan:"Basic",renew:"2026-12-04",bought:"2026-09-04",setup:6},
+ {id:"Box-006",who:"Lama",city:"Makkah",s:"ok",ver:"a92a4e2",ch:"Stable",disk:37,up:"12 days",temp:47,users:5,plan:"None",renew:"—",bought:"2026-08-11",setup:6},
+ {id:"Box-007",who:"Ahmad",city:"Riyadh",s:"bad",ver:"e1815f2",ch:"Hold",disk:58,up:"offline 3 h",temp:0,users:4,plan:"Gold",renew:"2027-03-09",bought:"2026-03-09",setup:6},
+ {id:"Box-008",who:"Reem",city:"Khobar",s:"ok",ver:"7c1d2aa",ch:"Beta",disk:29,up:"5 days",temp:49,users:3,plan:"Gold",renew:"2027-07-30",bought:"2026-07-30",setup:6},
+ {id:"Box-009",who:"Khalid",city:"Riyadh",s:"ok",ver:"a92a4e2",ch:"Stable",disk:8,up:"1 day",temp:46,users:3,plan:"Basic",renew:"2027-11-29",bought:"2026-11-29",setup:3},
+ {id:"Box-010",who:"Sara",city:"Abha",s:"ok",ver:"a92a4e2",ch:"Stable",disk:47,up:"18 days",temp:50,users:5,plan:"Gold",renew:"2027-05-14",bought:"2026-05-14",setup:6}];
+const tickets=[
+ {n:41,box:"Box-007",who:"Ahmad",what:"Won't play",at:"9:14 PM",st:"Open",note:"Jellyfin 500 ×3, box offline since 7:40 PM"},
+ {n:40,box:"Box-003",who:"Saad",what:"Disk almost full",at:"6:02 PM",st:"Waiting on customer",note:"Offered 2 TB upgrade"},
+ {n:39,box:"Box-005",who:"Majed",what:"Slow",at:"Yesterday",st:"Access granted",note:"CPU 71 °C, fan dust suspected"},
+ {n:38,box:"Box-002",who:"Nora",what:"Can't log in",at:"Mon",st:"Closed",note:"Password reset link sent · ⭐5"}];
+const crashes=[
+ {box:"Box-005",err:"Seerr: 401 Unauthorized",n:4,since:"8:00 PM",ver:"a92a4e2"},
+ {box:"Box-004",err:"rdt-client: timeout after 30 s",n:2,since:"Today 4:10 PM",ver:"7c1d2aa"},
+ {box:"Box-008",err:"Jellyfin: library scan failed (permission)",n:1,since:"Today 1:22 PM",ver:"7c1d2aa"}];
+const audit=[["10:31 PM","Seller","Turned on Photo cloud for Box-001"],["9:20 PM","Seller","Asked support access on Box-007 (ticket #41)"],["6:05 PM","Seller","Sent storage offer to Saad"],["2:00 PM","System","Rollout step 1 passed (Box-004)"]];
+const features=["Movies & TV","Telegram bot","Arabic subtitles","TorBox streaming","Photo cloud","Password vault","4K","Extra family seats"];
+const feats={"Box-001":[1,1,1,1,1,0,0,0]};
+const tabs=[["overview","Overview"],["boxes","Boxes"],["tickets","Tickets"],["updates","Updates"],["crashes","Crash reports"],["plans","Plans"],["growth","Referrals & feedback"],["setup","Setup & welcome"]];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const lamp=s=>`<span class="lamp ${s}"></span>`;
+const sname={ok:"Healthy",warn:"Warning",bad:"Offline"};
+const daysTo=d=>d==="—"?null:Math.round((new Date(d)-new Date("2026-12-01"))/864e5);
+const views={
+overview(){
+ const c=k=>boxes.filter(b=>b.s===k).length;
+ return `<h2>10 boxes, 1 needs you now</h2><p class="sub">Box-007 has been offline for 3 hours and has an open ticket.</p>
+ <div class="kpis"><div class="card kpi"><b class="t-ok">${c("ok")}</b><span>Healthy</span></div>
+ <div class="card kpi"><b class="t-warn">${c("warn")}</b><span>Warnings</span></div>
+ <div class="card kpi"><b class="t-bad">${c("bad")}</b><span>Offline</span></div>
+ <div class="card kpi"><b>2</b><span>Open tickets</span></div>
+ <div class="card kpi"><b>2</b><span>Plans ending in 14 days</span></div></div>
+ <h3>Fleet</h3><div class="fleet">${boxes.map(b=>`<button class="tile" data-box="${b.id}"><div class="n">${lamp(b.s)}${b.id}</div><div class="m">${esc(b.who)} · ${esc(b.city)}</div><div class="m">${b.s==="bad"?b.up:`Disk ${b.disk}%`}</div></button>`).join("")}</div>
+ <div class="grid"><div class="card"><h3>Needs attention</h3>
+ <p>${lamp("bad")}<b>Box-007</b> offline 3 h · ticket #41</p><p>${lamp("warn")}<b>Box-003</b> disk 91% · forecast full in 12 days</p><p>${lamp("warn")}<b>Box-005</b> CPU 71 °C · 4 crash reports</p></div>
+ <div class="card"><h3>Recent activity</h3><table>${audit.map(a=>`<tr><td style="white-space:nowrap">${a[0]}</td><td>${esc(a[2])}</td></tr>`).join("")}</table></div></div>`},
+boxes(){
+ return `<h2>All boxes</h2><p class="sub">Tap a box for its heartbeat, features and actions.</p>
+ <div class="row" style="margin-bottom:12px"><input id="q" placeholder="Search box, customer or city" style="max-width:360px"></div>
+ <table class="stack" id="bt"><thead><tr><th>Box</th><th>Customer</th><th>Status</th><th>Version</th><th>Channel</th><th class="r">Disk</th><th>Plan</th><th></th></tr></thead><tbody>${rows(boxes)}</tbody></table>`},
+tickets(){
+ return `<h2>Tickets</h2><p class="sub">From the 🆘 Get help button in each customer's bot.</p>
+ <table class="stack"><thead><tr><th>#</th><th>Box</th><th>Problem</th><th>When</th><th>Status</th><th>Notes</th><th></th></tr></thead><tbody>${tickets.map(t=>`<tr><td>${t.n}</td><td>${t.box} · ${esc(t.who)}</td><td>${esc(t.what)}</td><td>${t.at}</td><td><span class="pill">${t.st}</span></td><td>${esc(t.note)}</td><td>${t.st==="Closed"?"":`<div class="row"><button class="btn" data-act="reply">💬 Reply</button><button class="btn p" data-act="access" data-t="${t.n}">🛠️ Ask access</button></div>`}</td></tr>`).join("")}</tbody></table>
+ <div class="card" style="margin-top:18px"><h3>Support access with consent</h3><p class="sub" style="margin:0">The customer gets a Telegram message: <i>"Support wants to check your box for 60 minutes to fix ticket #41. They can't see your passwords."</i> with <b>Allow 1 hour</b> / <b>No</b>. Access closes by itself, and the customer gets a summary of what was done.</p></div>`},
+updates(){
+ return `<h2>Updates and rollout</h2><p class="sub">New version <b>7c1d2aa</b> is rolling out in steps.</p>
+ <div class="steps"><div class="step done"><b>Step 1 · 10%</b><br>1 box · passed 24 h, 0 crashes</div><div class="step now"><b>Step 2 · 50%</b><br>5 of 6 boxes updated</div><div class="step"><b>Step 3 · All</b><br>waiting</div></div>
+ <div class="row" style="margin:14px 0 24px"><button class="btn">⏸️ Pause</button><button class="btn p">⏩ Send to all</button><button class="btn d">↩️ Roll back</button></div>
+ <h3>Update channel per box</h3><table class="stack"><thead><tr><th>Box</th><th>Now on</th><th>Channel</th></tr></thead><tbody>${boxes.map(b=>`<tr><td>${b.id} · ${esc(b.who)}</td><td>${b.ver}</td><td><select aria-label="Channel for ${b.id}">${["Stable","Beta","Hold"].map(o=>`<option${o===b.ch?" selected":""}>${o}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>`},
+crashes(){
+ return `<h2>Crash reports</h2><p class="sub">Errors sent by the boxes. Keys and passwords are removed before sending.</p>
+ <table class="stack"><thead><tr><th>Box</th><th>Error</th><th class="r">Times</th><th>Since</th><th>Version</th><th></th></tr></thead><tbody>${crashes.map(c=>`<tr><td>${c.box}</td><td>${esc(c.err)}</td><td class="r">${c.n}</td><td>${c.since}</td><td>${c.ver}</td><td><div class="row"><button class="btn">🎫 Ticket</button><button class="btn">🔕 Mute 24 h</button></div></td></tr>`).join("")}</tbody></table>`},
+plans(){
+ const soon=boxes.filter(b=>{const d=daysTo(b.renew);return d!==null&&d<=14});
+ return `<h2>Plans, renewals and warranty</h2><p class="sub">${soon.length} plans end in the next 14 days. Reminders go out 14 and 3 days before.</p>
+ <table class="stack"><thead><tr><th>Box</th><th>Plan</th><th>Renews</th><th class="r">Days left</th><th>Warranty ends</th><th>Add-ons</th><th></th></tr></thead><tbody>${boxes.map(b=>{const d=daysTo(b.renew);const w=new Date(b.bought);w.setMonth(w.getMonth()+3);return `<tr><td>${b.id} · ${esc(b.who)}</td><td><span class="pill">${b.plan}</span></td><td>${b.renew}</td><td class="r ${d!==null&&d<=14?"t-warn":""}">${d===null?"—":d}</td><td>${w.toISOString().slice(0,10)}</td><td>${b.id==="Box-001"?"☁️ Photo cloud":""}</td><td>${d!==null&&d<=14?'<button class="btn">⏰ Remind now</button>':""}</td></tr>`}).join("")}</tbody></table>
+ <div class="grid" style="margin-top:18px"><div class="card"><h3>☁️ Cloud add-on</h3><p class="sub" style="margin:0">1 box. Family photo backup to the box, nothing goes to Google or Apple.</p></div><div class="card"><h3>💾 Storage offers</h3><p class="sub" style="margin:0">Sent automatically at 85% disk. Box-003 (91%) got one at 6:05 PM.</p></div></div>`},
+growth(){
+ return `<h2>Referrals and feedback</h2><p class="sub">Average rating 4.7 ⭐ from 23 closed tickets.</p>
+ <div class="grid"><div class="card"><h3>🎁 Referral codes</h3><table><thead><tr><th>Code</th><th>Owner</th><th class="r">Used</th><th class="r">Free months</th></tr></thead><tbody>
+ <tr><td>SAAD-7K2</td><td>Saad</td><td class="r">2</td><td class="r">2</td></tr><tr><td>NORA-Q4M</td><td>Nora</td><td class="r">1</td><td class="r">1</td></tr><tr><td>FAIS-9PZ</td><td>Faisal</td><td class="r">0</td><td class="r">0</td></tr></tbody></table></div>
+ <div class="card"><h3>⭐ Ratings</h3>${[[5,17],[4,4],[3,1],[2,1],[1,0]].map(r=>`<div class="row" style="flex-wrap:nowrap;margin:6px 0"><span style="width:3em">${r[0]} ⭐</span><div class="bar" style="flex:1"><i style="width:${r[1]/17*100}%"></i></div><span style="width:2em;text-align:end">${r[1]}</span></div>`).join("")}
+ <p class="sub" style="margin:10px 0 0">Latest: "Fixed in 10 minutes, thank you" (Nora, ⭐5)</p></div></div>`},
+setup(){
+ const st=["Language","Login","Password","Family","TorBox","OpenSubtitles"];
+ return `<h2>Setup checklist and welcome pack</h2><p class="sub">Which first-setup steps each customer finished.</p>
+ <div class="scroll"><table><thead><tr><th>Box</th>${st.map(s=>`<th>${s}</th>`).join("")}<th></th></tr></thead><tbody>${boxes.map(b=>`<tr><td style="white-space:nowrap">${b.id} · ${esc(b.who)}</td>${st.map((s,i)=>`<td>${i<b.setup?"✅":"⬜"}</td>`).join("")}<td>${b.setup<6?'<button class="btn">📩 Remind</button>':""}</td></tr>`).join("")}</tbody></table></div>
+ <div class="grid" style="margin-top:18px"><div class="card"><h3>🎉 Welcome pack</h3><p class="sub" style="margin:0">Sent in the bot at first setup: Arabic guide (PDF), "First setup" video (2 min), "Install on your TV", "Request a movie".</p></div>
+ <div class="card"><h3>🔁 Box transfer</h3><p class="sub">Move a box to a new owner and remove all old users and passwords.</p><button class="btn d" data-act="transfer">Start a transfer</button></div></div>`}
+};
+function rows(list){return list.map(b=>`<tr><td><b>${b.id}</b></td><td>${esc(b.who)} · ${esc(b.city)}</td><td>${lamp(b.s)}${sname[b.s]}</td><td>${b.ver}</td><td>${b.ch}</td><td class="r">${b.disk}%</td><td>${b.plan}</td><td><button class="btn" data-box="${b.id}">Open</button></td></tr>`).join("")}
+function boxSheet(id){
+ const b=boxes.find(x=>x.id===id);const f=feats[id]||[1,1,1,1,0,0,0,0];
+ return `<div class="row" style="justify-content:space-between"><h2>${lamp(b.s)}${b.id}</h2><button class="btn" data-close>✕</button></div>
+ <p class="sub">${esc(b.who)} · ${esc(b.city)} · bought ${b.bought}</p>
+ <div class="kpis"><div class="card kpi"><b>${b.s==="bad"?"—":b.temp+" °C"}</b><span>CPU</span></div><div class="card kpi"><b>${b.users}</b><span>Users</span></div><div class="card kpi"><b style="font-size:20px">${b.up}</b><span>Up time</span></div></div>
+ <h3>Disk</h3><div class="bar" style="margin-bottom:4px"><i class="${b.disk>85?"w":""}" style="width:${b.disk}%"></i></div><p class="sub">${b.disk}% of 1 TB used${b.disk>85?" · forecast full in 12 days":""}</p>
+ <h3>Last heartbeat</h3><p class="sub">${b.s==="bad"?"7:40 PM (3 h ago) ❗":"Today 6:00 AM ✅"} · version ${b.ver} · channel ${b.ch}</p>
+ <h3>Features</h3>${features.map((n,i)=>`<div class="toggle"><span>${n}</span><button class="sw${f[i]?" on":""}" role="switch" aria-checked="${!!f[i]}" aria-label="${n}"></button></div>`).join("")}
+ <div class="row" style="margin-top:16px"><button class="btn p">🛠️ Ask support access</button><button class="btn">🔄 Ask to update</button><button class="btn">🎫 Open ticket</button></div>`}
+function transferSheet(){return `<div class="row" style="justify-content:space-between"><h2>🔁 Transfer a box</h2><button class="btn" data-close>✕</button></div>
+ <label>Box<select><option>Box-004 · Hessa</option></select></label><br><br><label>New owner's phone<input placeholder="05x xxx xxxx" inputmode="tel"></label>
+ <div class="toggle"><span>Also wipe movies and shows</span><button class="sw" role="switch" aria-checked="false" aria-label="Wipe media"></button></div>
+ <p class="sub">Removes every user and password, then starts first setup for the new owner. Type TRANSFER to confirm.</p><input placeholder="TRANSFER"><div class="row" style="margin-top:12px"><button class="btn d">Transfer</button></div>`}
+function show(){
+ const h=(location.hash||"#overview").slice(1);const k=views[h]?h:"overview";
+ $("#nav").innerHTML=tabs.map(t=>`<a href="#${t[0]}" class="${t[0]===k?"on":""}">${t[1]}</a>`).join("");
+ $("#main").innerHTML=views[k]()+`<p class="note">Preview only: every box, name, number and price here is example data.</p>`;
+ const q=$("#q");if(q)q.addEventListener("input",()=>{const v=q.value.toLowerCase();$("#bt tbody").innerHTML=rows(boxes.filter(b=>(b.id+b.who+b.city).toLowerCase().includes(v)))});
+}
+function open(html){$("#sheet").innerHTML=html;$("#drawer").classList.add("on")}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");
+ if(e.target.id==="drawer"||(t&&t.hasAttribute("data-close"))){$("#drawer").classList.remove("on");return}
+ if(!t)return;
+ if(t.classList.contains("sw")){t.classList.toggle("on");t.setAttribute("aria-checked",t.classList.contains("on"));return}
+ if(t.dataset.box)return open(boxSheet(t.dataset.box));
+ if(t.dataset.act==="transfer")return open(transferSheet());
+ if(t.dataset.act==="access"){t.textContent="⏳ Waiting for customer";t.disabled=true}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#drawer").classList.remove("on")});
+addEventListener("hashchange",show);show();
+}
+</script>
+</body>
+</html>
